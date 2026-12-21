@@ -29,8 +29,6 @@
     "@modusoperandi/licit-tiptap": ">=0.1.0",
     "@tiptap/core": "^3.20.0",
     "@tiptap/pm": "^3.20.0",
-    "react": ">=18.0.0",
-    "react-dom": ">=18.0.0",
     "rxjs": "^7.0.0",
     "url": "^0.11.4"
   },
@@ -57,9 +55,8 @@
     "@angular/platform-browser": "^21.2.16",
     "@angular/platform-browser-dynamic": "^21.2.16",
     "@angular/router": "^21.2.16",
-    "@modusoperandi/color-picker": "^1.0.7",
     "@modusoperandi/eslint-config": "^3.0.4",
-    "@modusoperandi/licit-tiptap": ">=0.0.1",
+    "@modusoperandi/licit-tiptap": ">=0.1.0",
     "@modusoperandi/licit-import-utils": ">=0.1.1",
     "@modusoperandi/mammoth": "^1.7.0-7",
     "@tiptap/core": "^3.0.0",
@@ -78,9 +75,7 @@
     "@tiptap/extension-task-list": "^3.0.0",
     "@tiptap/extension-text-align": "^3.0.0",
     "@tiptap/extension-underline": "^3.0.0",
-    "@tiptap/react": "^3.0.0",
     "@tiptap/starter-kit": "^3.0.0",
-    "@types/react-dom": "^18.3.7",
     "@typescript-eslint/eslint-plugin": "^8.33.1",
     "@typescript-eslint/parser": "^8.33.1",
     "@vitest/coverage-v8": "^4.1.8",
@@ -99,7 +94,6 @@
     "ngx-logger": "^5.0.12",
     "nullthrows": "1.1.1",
     "pagedjs": "^0.4.3",
-    "prop-types": "^15.8.1",
     "prosemirror-commands": "^1.0.0",
     "prosemirror-dev-tools": "^4.2.0",
     "prosemirror-history": "^1.0.0",
@@ -114,10 +108,6 @@
     "prosemirror-transform": "^1.0.0",
     "prosemirror-utils": "^1.0.0-0",
     "prosemirror-view": "^1.0.0",
-    "react": "^18.2.0",
-    "react-dom": "^18.2.0",
-    "react-image-crop": "^11.0.10",
-    "react-is": "^16.13.1",
     "resize-observer-polyfill": "^1.5.1",
     "rxjs": "^7.8.0",
     "smooth-scroll-into-view-if-needed": "^1.1.28",
@@ -132,5 +122,11 @@
     "y-webrtc": "^10.2.3",
     "yjs": "^13.5.24"
   },
-  "overrides": {}
+  "overrides": {
+    "css-what@>=2.0.0 <8.1.0": "8.1.0",
+    "glob@<=14.0.5": "14.0.6",
+    "minimatch@>=7.0.0 <11.0.10": "11.0.10",
+    "semver@>=7.0.0 <7.8.6": "7.8.6",
+    "tar@<8.0.2": "8.0.2"
+  }
 }

@@ -339,7 +339,7 @@ describe('TableEditorComponent', () => {
       'transparent'
     );
     expect(typography.previewTextStyle().color).toBe(
-      'var(--mat-sys-primary, #f5a623)'
+      'var(--mat-sys-primary)'
     );
     expect(typography.previewTextStyle()['font-weight']).toBe('700');
     expect(typography.previewTextStyle()['font-style']).toBe('italic');
@@ -393,7 +393,7 @@ describe('TableEditorComponent', () => {
     expect(details.tableHeightOverflow()).toBe(true);
     expect(details.visualizationStyle().width).toBe('190px');
     expect(details.visualizationTableStyle()['border-right']).toContain(
-      '#ff4a4a'
+      'var(--mat-sys-error)'
     );
 
     editor.selectionMode.set('range');

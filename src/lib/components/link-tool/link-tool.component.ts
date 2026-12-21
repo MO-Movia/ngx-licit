@@ -26,6 +26,7 @@ export interface LinkToolItem {
   label: string;
   summary?: string;
   children?: LinkToolItem[];
+  groupOnly?: boolean;
 }
 
 export interface LinkToolDocument {
@@ -119,11 +120,6 @@ export class MoLinkToolComponent {
       this.editableHighlightedText.set(this.highlightedText());
     });
     effect(() => {
-      this.expandedItemIds.set(
-        new Set(this.linkItems()[this.activeCategory()].map((item) => item.id))
-      );
-    });
-    effect(() => {
       const initialUrl = this.initialUrl();
       if (!this.isSameDocumentLink(initialUrl)) {
         return;
@@ -136,6 +132,19 @@ export class MoLinkToolComponent {
 
       this.activeCategory.set(selectedLink.category);
       this.selectedItem.set(selectedLink.item);
+    });
+    effect(() => {
+      const expandedIds = new Set<string>();
+      const collect = (items: LinkToolItem[]): void => {
+        for (const item of items) {
+          expandedIds.add(item.id);
+          collect(item.children ?? []);
+        }
+      };
+      for (const category of this.categories) {
+        collect(this.linkItems()[category.id] ?? []);
+      }
+      this.expandedItemIds.set(expandedIds);
     });
   }
 
@@ -170,9 +179,6 @@ export class MoLinkToolComponent {
     this.activeCategory.set(category);
     this.itemFilter.set('');
     this.selectedItem.set(undefined);
-    this.expandedItemIds.set(
-      new Set(this.linkItems()[category].map((item) => item.id))
-    );
   }
 
   protected selectDocument(documentId: string): void {
@@ -188,7 +194,7 @@ export class MoLinkToolComponent {
 
   protected onRowClick(item: LinkToolItem, event: Event): void {
     const target = event.target as HTMLElement;
-    if (target.classList.contains('link-tool__caret')) {
+    if (item.groupOnly || target.classList.contains('link-tool__caret')) {
       this.toggleItem(item, event);
     } else {
       this.selectItem(item);
@@ -204,7 +210,9 @@ export class MoLinkToolComponent {
   protected toggleItem(item: LinkToolItem, event: Event): void {
     event.stopPropagation();
     if (!item.children?.length) {
-      this.selectItem(item);
+      if (!item.groupOnly) {
+        this.selectItem(item);
+      }
       return;
     }
 

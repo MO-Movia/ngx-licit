@@ -5,13 +5,22 @@
 
 import type { ComponentFixture } from '@angular/core/testing';
 import { TestBed } from '@angular/core/testing';
-import { LicitEditorComponent } from './editor.component';
+import { FRAME_SCROLL, LicitEditorComponent } from './editor.component';
 import { RuntimeService } from './runtime/runtime.service';
 import { MockService } from 'ng-mocks';
 import { LicitHandle } from '@modusoperandi/licit-tiptap/licit';
 import { DynamicDialogService } from './dynamic-ui';
 import { MoLinkToolComponent } from './components/link-tool';
 import type { LinkToolSaveEvent } from './components/link-tool';
+import { of } from 'rxjs';
+import {
+  TableEditorDialogComponent,
+} from './components/table-editor-dialog';
+import type {
+  TableEditorDialogData,
+  TableEditorResult,
+} from './components/table-editor-dialog';
+import type { EditorRuntime } from './models/editor-runtime';
 
 describe('EditorComponent', () => {
   let component: LicitEditorComponent;
@@ -122,6 +131,64 @@ describe('EditorComponent', () => {
 
   it('should call ngAfterViewInit and render Licit', () => {
     expect(() => component.ngAfterViewInit()).not.toThrow();
+  });
+
+  it('preserves the scroll position when re-rendering the same document', () => {
+    const host = fixture.nativeElement.querySelector(
+      '.licit-editor__host'
+    ) as HTMLElement;
+    const originalScroller = host.querySelector<HTMLElement>(FRAME_SCROLL)!;
+    originalScroller.scrollLeft = 12;
+    originalScroller.scrollTop = 123;
+
+    component['renderLicit']();
+
+    const scroller = host.querySelector<HTMLElement>(FRAME_SCROLL)!;
+    expect(scroller).not.toBe(originalScroller);
+    expect(scroller.scrollLeft).toBe(12);
+    expect(scroller.scrollTop).toBe(123);
+  });
+
+  it('preserves the scroll position when the same section document object is replaced', () => {
+    const sectionDoc = {
+      type: 'doc',
+      content: [
+        {
+          type: 'paragraph',
+          attrs: { objectId: 'section-1' },
+          content: [{ type: 'text', text: 'Section text' }],
+        },
+      ],
+    };
+    fixture.componentRef.setInput('doc', sectionDoc);
+    fixture.detectChanges();
+    const host = fixture.nativeElement.querySelector(
+      '.licit-editor__host'
+    ) as HTMLElement;
+    const originalScroller = host.querySelector<HTMLElement>(FRAME_SCROLL)!;
+    originalScroller.scrollTop = 123;
+
+    fixture.componentRef.setInput('doc', { ...sectionDoc });
+    fixture.detectChanges();
+
+    const scroller = host.querySelector<HTMLElement>(FRAME_SCROLL)!;
+    expect(scroller).not.toBe(originalScroller);
+    expect(scroller.scrollTop).toBe(123);
+  });
+
+  it('does not preserve the scroll position when the document changes', () => {
+    const host = fixture.nativeElement.querySelector(
+      '.licit-editor__host'
+    ) as HTMLElement;
+    const originalScroller = host.querySelector<HTMLElement>(FRAME_SCROLL)!;
+    originalScroller.scrollTop = 123;
+
+    fixture.componentRef.setInput('doc', { type: 'doc' });
+    fixture.detectChanges();
+
+    const scroller = host.querySelector<HTMLElement>(FRAME_SCROLL)!;
+    expect(scroller).not.toBe(originalScroller);
+    expect(scroller.scrollTop).toBe(0);
   });
 
   it('should clean up on ngOnDestroy', () => {
@@ -271,6 +338,112 @@ describe('EditorComponent', () => {
     fixture.detectChanges();
 
     expect(insertSpy).toHaveBeenCalledWith({ type: 'paragraph' });
+  });
+
+  describe('table editor dialog', () => {
+    const dialogData: TableEditorDialogData = { table: {} };
+
+    function mockDialogOpen(result: TableEditorResult | undefined) {
+      const dialogRef = {
+        close: vi.fn(),
+        afterClosed: () => of(result),
+      };
+      const openSpy = vi
+        .spyOn(component['materialDialog'], 'open')
+        .mockReturnValue(dialogRef as never);
+      return { dialogRef, openSpy };
+    }
+
+    it('should open the material dialog and apply the result', () => {
+      const result = { table: {} } as TableEditorResult;
+      const { openSpy } = mockDialogOpen(result);
+      const apply = vi.fn();
+      const close = vi.fn();
+      const focusSpy = vi.fn();
+      component.licit = {
+        editorView: { focus: focusSpy } as never,
+      } as unknown as LicitHandle;
+
+      component['openTableEditorDialog'](dialogData, apply, close);
+
+      expect(openSpy).toHaveBeenCalledWith(
+        TableEditorDialogComponent,
+        expect.objectContaining({ data: dialogData, width: '900px' })
+      );
+      expect(apply).toHaveBeenCalledWith(result);
+      expect(close).not.toHaveBeenCalled();
+      expect(focusSpy).toHaveBeenCalled();
+      expect(component['tableEditorDialogRef']).toBeUndefined();
+    });
+
+    it('should call closeTableEditor when the dialog is cancelled', () => {
+      mockDialogOpen(undefined);
+      const apply = vi.fn();
+      const close = vi.fn();
+      component.licit = undefined;
+
+      component['openTableEditorDialog'](dialogData, apply, close);
+
+      expect(apply).not.toHaveBeenCalled();
+      expect(close).toHaveBeenCalled();
+    });
+
+    it('should close an existing dialog before opening a new one', () => {
+      const { dialogRef } = mockDialogOpen(undefined);
+      component['tableEditorDialogRef'] = dialogRef as never;
+
+      component['openTableEditorDialog'](dialogData);
+
+      expect(dialogRef.close).toHaveBeenCalled();
+    });
+  });
+
+  describe('runtime callbacks', () => {
+    it('should route the link callback through ngZone to openLinkTool', () => {
+      const runtimeMock = {
+        setlinkCallback: vi.fn(),
+        setTableEditorCallback: vi.fn(),
+      } as unknown as EditorRuntime;
+      const openSpy = vi.spyOn(dialogService, 'open');
+
+      fixture.componentRef.setInput('runtime', runtimeMock);
+      fixture.detectChanges();
+
+      const callback = (
+        runtimeMock.setlinkCallback as ReturnType<typeof vi.fn>
+      ).mock.calls[0][0] as (link: string, popupString: string) => void;
+      callback('http://example.com', 'text');
+
+      expect(openSpy).toHaveBeenCalledWith(
+        MoLinkToolComponent,
+        expect.objectContaining({
+          data: expect.objectContaining({ initialUrl: 'http://example.com' }),
+        })
+      );
+    });
+
+    it('should route the table editor callback through ngZone', () => {
+      const runtimeMock = {
+        setlinkCallback: vi.fn(),
+        setTableEditorCallback: vi.fn(),
+      } as unknown as EditorRuntime;
+      const openSpy = vi
+        .spyOn(component['materialDialog'], 'open')
+        .mockReturnValue({ afterClosed: () => of(undefined) } as never);
+
+      fixture.componentRef.setInput('runtime', runtimeMock);
+      fixture.detectChanges();
+
+      const callback = (
+        runtimeMock.setTableEditorCallback as ReturnType<typeof vi.fn>
+      ).mock.calls[0][0] as (data: TableEditorDialogData) => void;
+      callback({ table: {} });
+
+      expect(openSpy).toHaveBeenCalledWith(
+        TableEditorDialogComponent,
+        expect.objectContaining({ data: { table: {} } })
+      );
+    });
   });
 });
 

@@ -37,7 +37,8 @@
       [href]="'data:text/plain;charset=utf-8, ' + docJsonData()"
       ><button>Export</button></a
     >
-    <input id="ro" type="checkbox" [(ngModel)]="ro"/> <label for="ro">
+    <input id="ro" type="checkbox" [(ngModel)]="ro" />
+    <label for="ro">
       @if (ro()) {
         Read Only
       } @else {
@@ -45,7 +46,11 @@
       }
     </label>
   </div>
-  <licit-editor
+  @if (!ro()) {
+    <licit-toolbar [editor]="licitHandle()?.editor" [theme]="'dark'" />
+  }
+  @if (customStyles() !== undefined) {
+    <licit-editor
     [doc]="doc()"
     [width]="'100%'"
     [height]="'100%'"
@@ -58,6 +63,7 @@
     [docType]="'demo'"
     [runtime]="runtime"
     (editorChange)="onEditorChange($event.data)"
-  >
-  </licit-editor>
+    (editorReady)="onEditorReady($event)"
+    ></licit-editor>
+  }
 </div>

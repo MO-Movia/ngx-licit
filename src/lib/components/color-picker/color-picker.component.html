@@ -1,44 +1,154 @@
 <div class="color-container">
-  <h5 class="cp-header-text">Select Color</h5>
-  <div class="col">
-    @for (standardColor of HeaderColors(); track standardColor) {
-      <div class="primary gap-1">
-        @for (shades of standardColor; track shades) {
-          <button class="no-button" (click)="emitSelectedColor(shades.value)">
-            <div
-              class="col gy-1 cp-clr-item"
-              [style.background-color]="shades.value"
-            ></div>
+  @if (!showMore()) {
+    <h5 class="cp-header-text">Select Color</h5>
+    <div class="col">
+      @for (standardColor of HeaderColors(); track standardColor) {
+        <div class="primary gap-1">
+          @for (shades of standardColor; track shades) {
+            <button class="no-button" (click)="emitSelectedColor(shades.value)">
+              <div
+                class="col gy-1 cp-clr-item"
+                [style.background-color]="shades.value"
+              ></div>
+            </button>
+          }
+        </div>
+      }
+    </div>
+    <div class="row">
+      @for (standardColor of standardColors(); track standardColor) {
+        <div class="common gap-1">
+          @for (shades of standardColor; track shades) {
+            <button class="no-button" (click)="emitSelectedColor(shades.value)">
+              <div
+                class="col gy-1 cp-clr-item"
+                [style.background-color]="shades.value"
+              ></div>
+            </button>
+          }
+        </div>
+      }
+    </div>
+    <hr class="break" />
+    <h5 class="cp-header-text">Recent Colors</h5>
+    <div class="primary gap-1">
+      @for (selectedColor of recentColors(); track selectedColor) {
+        <button class="no-button" (click)="emitSelectedColor(selectedColor)">
+          <div
+            class="cp-recent-color gy-1 cp-clr-item"
+            [style.background-color]="selectedColor"
+          ></div>
+        </button>
+      }
+    </div>
+    <hr class="break" />
+    <button type="button" class="no-button cp-more" (click)="openMore()">
+      More Colors...
+    </button>
+  } @else {
+    <div class="cp-more-view">
+      <div class="cp-predefined-root">
+        @for (color of predefinedColors(); track color) {
+          <button
+            type="button"
+            class="no-button cp-color-button"
+            [class.cp-color-selected]="color === parsedColor().hex"
+            (click)="selectPredefined(color)"
+          >
+            <div class="cp-preview-color" [style.background]="color"></div>
           </button>
         }
       </div>
-    }
-  </div>
-  <div class="row">
-    @for (standardColor of standardColors(); track standardColor) {
-      <div class="common gap-1">
-        @for (shades of standardColor; track shades) {
-          <button class="no-button" (click)="emitSelectedColor(shades.value)">
-            <div
-              class="col gy-1 cp-clr-item"
-              [style.background-color]="shades.value"
-            ></div>
-          </button>
-        }
-      </div>
-    }
-  </div>
-  <hr class="break" />
-  <h5 class="cp-header-text">Recent Colors</h5>
-  <div class="primary gap-1">
-    @for (selectedColor of recentColors(); track selectedColor) {
-      <button class="no-button" (click)="emitSelectedColor(selectedColor)">
+      <div class="cp-free-root">
         <div
-          class="cp-recent-color gy-1 cp-clr-item"
-          [style.background-color]="selectedColor"
-        ></div>
-      </button>
-    }
-  </div>
-  <hr class="break" />
+          class="cp-hue"
+          tabindex="0"
+          (click)="onHueChange($event)"
+          (keydown)="onHueKeydown($event)"
+        >
+          <div
+            class="cp-hue-indicator"
+            [style.background-color]="parsedColor().hex"
+            [style.left.%]="hueCoord()"
+          ></div>
+        </div>
+        <div
+          class="cp-saturation"
+          tabindex="0"
+          [style.background-color]="'hsl(' + hsv().h + ', 100%, 50%)'"
+          (click)="onSaturationChange($event)"
+          (keydown)="onSaturationKeydown($event)"
+        >
+          <div
+            class="cp-saturation-indicator"
+            [style.background-color]="parsedColor().hex"
+            [style.left.%]="satCoords()[0]"
+            [style.top.%]="satCoords()[1]"
+          ></div>
+        </div>
+      </div>
+      <div class="cp-input-container">
+        <div class="cp-input-group">
+          <div
+            class="cp-color-preview"
+            [style.background]="parsedColor().hex"
+          ></div>
+          <div>
+            <label class="cp-input-label" for="cp-input-hex">Hex</label>
+            <input
+              class="cp-hex-input"
+              id="cp-input-hex"
+              [value]="parsedColor().hex"
+              (input)="onHexChange($event)"
+              placeholder="Hex"
+            />
+          </div>
+        </div>
+        <div class="cp-input-group">
+          <div>
+            <label class="cp-input-label" for="cp-input-r">R</label>
+            <input
+              class="cp-rgb-input"
+              id="cp-input-r"
+              inputmode="numeric"
+              pattern="[0-9]*"
+              [value]="parsedColor().rgb.r"
+              (input)="onRgbChange('r', $event)"
+              placeholder="R"
+            />
+          </div>
+          <div>
+            <label class="cp-input-label" for="cp-input-g">G</label>
+            <input
+              class="cp-rgb-input"
+              id="cp-input-g"
+              inputmode="numeric"
+              pattern="[0-9]*"
+              [value]="parsedColor().rgb.g"
+              (input)="onRgbChange('g', $event)"
+              placeholder="G"
+            />
+          </div>
+          <div>
+            <label class="cp-input-label" for="cp-input-b">B</label>
+            <input
+              class="cp-rgb-input"
+              id="cp-input-b"
+              inputmode="numeric"
+              pattern="[0-9]*"
+              [value]="parsedColor().rgb.b"
+              (input)="onRgbChange('b', $event)"
+              placeholder="B"
+            />
+          </div>
+        </div>
+      </div>
+      <div class="cp-actions">
+        <button type="button" class="cancel-btn" (click)="cancelMore()">
+          Back
+        </button>
+        <button type="button" class="ok-btn" (click)="confirmMore()">OK</button>
+      </div>
+    </div>
+  }
 </div>

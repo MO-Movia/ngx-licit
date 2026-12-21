@@ -1,39 +1,39 @@
 :root {
-  --knite-bg-dark: #121820;
-  --knite-bg-panel: #1a202c;
-  --knite-bg-field: #0f1722;
-  --knite-border: #333c4a;
-  --knite-accent: #f5a623;
-  --knite-text: #f0f0f0;
-  --knite-muted: #aaaaaa;
-  --knite-selection: rgba(74, 144, 226, 0.4);
+  --demo-bg-dark: #121820;
+  --demo-bg-panel: #1a202c;
+  --demo-bg-field: #0f1722;
+  --demo-border: #333c4a;
+  --demo-accent: #f5a623;
+  --demo-text: #f0f0f0;
+  --demo-muted: #aaaaaa;
+  --demo-selection: rgba(74, 144, 226, 0.4);
 
-  --mat-sys-background: var(--knite-bg-dark);
+  --mat-sys-background: var(--demo-bg-dark);
   --mat-sys-error: #ffb4ab;
   --mat-sys-error-container: #93000a;
   --mat-sys-inverse-on-surface: #1a202c;
   --mat-sys-inverse-primary: #7b4f00;
   --mat-sys-inverse-surface: #f0f0f0;
-  --mat-sys-on-background: var(--knite-text);
+  --mat-sys-on-background: var(--demo-text);
   --mat-sys-on-error: #690005;
   --mat-sys-on-error-container: #ffdad6;
   --mat-sys-on-primary: #111;
   --mat-sys-on-primary-container: #ffe0a6;
   --mat-sys-on-secondary: #241a0b;
   --mat-sys-on-secondary-container: #f4dfc1;
-  --mat-sys-on-surface: var(--knite-text);
-  --mat-sys-on-surface-variant: var(--knite-muted);
+  --mat-sys-on-surface: var(--demo-text);
+  --mat-sys-on-surface-variant: var(--demo-muted);
   --mat-sys-on-tertiary: #17202a;
   --mat-sys-on-tertiary-container: #d7e3ff;
-  --mat-sys-outline: var(--knite-muted);
-  --mat-sys-outline-variant: var(--knite-border);
-  --mat-sys-primary: var(--knite-accent);
+  --mat-sys-outline: var(--demo-muted);
+  --mat-sys-outline-variant: var(--demo-border);
+  --mat-sys-primary: var(--demo-accent);
   --mat-sys-primary-container: #4c3300;
   --mat-sys-scrim: #000;
   --mat-sys-secondary: #d7c3a5;
   --mat-sys-secondary-container: #3d2e18;
   --mat-sys-shadow: #000;
-  --mat-sys-surface: var(--knite-bg-panel);
+  --mat-sys-surface: var(--demo-bg-panel);
   --mat-sys-surface-bright: #2d3748;
   --mat-sys-surface-container: #1f2632;
   --mat-sys-surface-container-high: #2d3748;
@@ -41,7 +41,7 @@
   --mat-sys-surface-container-low: #171e28;
   --mat-sys-surface-container-lowest: #0f1722;
   --mat-sys-surface-dim: #0d1117;
-  --mat-sys-surface-tint: var(--knite-accent);
+  --mat-sys-surface-tint: var(--demo-accent);
   --mat-sys-surface-variant: #202936;
   --mat-sys-tertiary: #aac7ff;
   --mat-sys-tertiary-container: #284777;
@@ -50,7 +50,7 @@
 html,
 body {
   background: #0d1117;
-  color: var(--knite-text);
+  color: var(--demo-text);
   color-scheme: dark;
 }
 
@@ -64,16 +64,16 @@ body {
 }
 
 .mat-mdc-dialog-container {
-  --mdc-dialog-container-color: var(--knite-bg-panel);
-  --mdc-dialog-supporting-text-color: var(--knite-text);
+  --mdc-dialog-container-color: var(--demo-bg-panel);
+  --mdc-dialog-supporting-text-color: var(--demo-text);
   --mat-dialog-actions-padding: 12px 24px 16px;
   --mat-dialog-container-elevation-shadow: 0 16px 40px rgba(0, 0, 0, 0.7);
-  --mat-dialog-subhead-color: var(--knite-text);
+  --mat-dialog-subhead-color: var(--demo-text);
   --mat-dialog-with-actions-content-padding: 20px 24px 24px;
 }
 
 .mat-mdc-dialog-container .mdc-dialog__surface {
-  border: 1px solid var(--knite-accent);
+  border: 1px solid var(--demo-accent);
   border-radius: 8px;
   overflow: hidden;
 }
@@ -85,63 +85,63 @@ body {
 .mat-mdc-dialog-container .mat-mdc-tab-body-content,
 .mat-mdc-dialog-container licit-table-editor,
 .mat-mdc-dialog-container .tab-content {
-  background: var(--knite-bg-panel);
-  color: var(--knite-text);
+  background: var(--demo-bg-panel);
+  color: var(--demo-text);
 }
 
 .mat-mdc-dialog-container .dialog-header {
-  border-bottom: 1px solid var(--knite-border);
+  border-bottom: 1px solid var(--demo-border);
 }
 
 .mat-mdc-dialog-container .mat-mdc-dialog-actions {
-  border-top: 1px solid var(--knite-border);
+  border-top: 1px solid var(--demo-border);
 }
 
 .mat-mdc-tab-group {
-  --mat-tab-header-active-label-text-color: var(--knite-accent);
-  --mat-tab-header-active-ripple-color: var(--knite-accent);
-  --mat-tab-header-active-focus-label-text-color: var(--knite-accent);
-  --mat-tab-header-active-hover-label-text-color: var(--knite-accent);
-  --mat-tab-header-active-focus-indicator-color: var(--knite-accent);
-  --mat-tab-header-active-hover-indicator-color: var(--knite-accent);
-  --mat-tab-header-active-indicator-color: var(--knite-accent);
-  --mat-tab-header-inactive-label-text-color: var(--knite-muted);
+  --mat-tab-header-active-label-text-color: var(--demo-accent);
+  --mat-tab-header-active-ripple-color: var(--demo-accent);
+  --mat-tab-header-active-focus-label-text-color: var(--demo-accent);
+  --mat-tab-header-active-hover-label-text-color: var(--demo-accent);
+  --mat-tab-header-active-focus-indicator-color: var(--demo-accent);
+  --mat-tab-header-active-hover-indicator-color: var(--demo-accent);
+  --mat-tab-header-active-indicator-color: var(--demo-accent);
+  --mat-tab-header-inactive-label-text-color: var(--demo-muted);
 }
 
 .mat-mdc-tab-header {
-  background: var(--knite-bg-dark);
-  border-bottom: 1px solid var(--knite-border);
+  background: var(--demo-bg-dark);
+  border-bottom: 1px solid var(--demo-border);
 }
 
 .mat-mdc-tab .mdc-tab__text-label {
-  color: var(--knite-muted) !important;
+  color: var(--demo-muted) !important;
 }
 
 .mat-mdc-tab.mdc-tab--active .mdc-tab__text-label {
-  color: var(--knite-accent) !important;
+  color: var(--demo-accent) !important;
 }
 
 .mat-mdc-tab .mdc-tab-indicator__content--underline {
-  border-color: var(--knite-accent) !important;
+  border-color: var(--demo-accent) !important;
 }
 
 .mat-mdc-form-field {
-  --mdc-outlined-text-field-caret-color: var(--knite-accent);
+  --mdc-outlined-text-field-caret-color: var(--demo-accent);
   --mdc-outlined-text-field-container-shape: 4px;
-  --mdc-outlined-text-field-disabled-outline-color: var(--knite-border);
+  --mdc-outlined-text-field-disabled-outline-color: var(--demo-border);
   --mdc-outlined-text-field-error-focus-outline-color: var(--mat-sys-error);
   --mdc-outlined-text-field-error-hover-outline-color: var(--mat-sys-error);
   --mdc-outlined-text-field-error-outline-color: var(--mat-sys-error);
-  --mdc-outlined-text-field-focus-label-text-color: var(--knite-accent);
-  --mdc-outlined-text-field-focus-outline-color: var(--knite-accent);
-  --mdc-outlined-text-field-hover-outline-color: var(--knite-accent);
-  --mdc-outlined-text-field-input-text-color: var(--knite-text);
-  --mdc-outlined-text-field-label-text-color: var(--knite-muted);
-  --mdc-outlined-text-field-outline-color: var(--knite-border);
+  --mdc-outlined-text-field-focus-label-text-color: var(--demo-accent);
+  --mdc-outlined-text-field-focus-outline-color: var(--demo-accent);
+  --mdc-outlined-text-field-hover-outline-color: var(--demo-accent);
+  --mdc-outlined-text-field-input-text-color: var(--demo-text);
+  --mdc-outlined-text-field-label-text-color: var(--demo-muted);
+  --mdc-outlined-text-field-outline-color: var(--demo-border);
 }
 
 .mat-mdc-form-field .mdc-text-field--outlined {
-  background: var(--knite-bg-field);
+  background: var(--demo-bg-field);
   border-radius: 4px;
 }
 
@@ -152,32 +152,32 @@ body {
 .mat-mdc-select-placeholder,
 .mat-mdc-text-field-wrapper .mdc-floating-label,
 .mat-mdc-form-field .mat-mdc-floating-label {
-  color: var(--knite-text) !important;
+  color: var(--demo-text) !important;
 }
 
 .mat-mdc-text-field-wrapper .mat-mdc-form-field-text-prefix,
 .mat-mdc-text-field-wrapper .mat-mdc-form-field-text-suffix {
-  color: var(--knite-muted);
+  color: var(--demo-muted);
 }
 
 .cdk-overlay-container .mat-mdc-select-panel,
 .cdk-overlay-container .mat-mdc-autocomplete-panel,
 .cdk-overlay-container .mat-mdc-menu-panel {
-  background: var(--knite-bg-panel) !important;
-  border: 1px solid var(--knite-border);
+  background: var(--demo-bg-panel) !important;
+  border: 1px solid var(--demo-border);
   box-shadow: 0 12px 28px rgba(0, 0, 0, 0.55);
 }
 
 .cdk-overlay-container .mat-mdc-option {
-  --mat-option-label-text-color: var(--knite-text);
-  --mat-option-selected-state-label-text-color: var(--knite-accent);
+  --mat-option-label-text-color: var(--demo-text);
+  --mat-option-selected-state-label-text-color: var(--demo-accent);
 
-  background: var(--knite-bg-panel) !important;
-  color: var(--knite-text) !important;
+  background: var(--demo-bg-panel) !important;
+  color: var(--demo-text) !important;
 }
 
 .cdk-overlay-container .mat-mdc-option .mdc-list-item__primary-text {
-  color: var(--knite-text) !important;
+  color: var(--demo-text) !important;
 }
 
 .cdk-overlay-container
@@ -195,16 +195,16 @@ body {
 .cdk-overlay-container
   .mat-mdc-option.mdc-list-item--activated:not(.mdc-list-item--disabled)
   .mdc-list-item__primary-text {
-  color: var(--knite-accent) !important;
+  color: var(--demo-accent) !important;
 }
 
 .mat-mdc-button {
-  --mdc-text-button-label-text-color: var(--knite-text);
+  --mdc-text-button-label-text-color: var(--demo-text);
 }
 
 .mat-mdc-dialog-actions .mat-mdc-button:not(.primary) {
-  border: 1px solid var(--knite-border);
-  color: var(--knite-text);
+  border: 1px solid var(--demo-border);
+  color: var(--demo-text);
 }
 
 .mat-mdc-dialog-actions .mat-mdc-button:not(.primary):hover {
@@ -215,14 +215,14 @@ body {
 .mat-mdc-raised-button,
 .mat-mdc-outlined-button,
 .mat-mdc-flat-button {
-  --mdc-filled-button-container-color: var(--knite-accent);
+  --mdc-filled-button-container-color: var(--demo-accent);
   --mdc-filled-button-label-text-color: #111;
-  --mdc-protected-button-container-color: var(--knite-accent);
+  --mdc-protected-button-container-color: var(--demo-accent);
   --mdc-protected-button-label-text-color: #111;
 }
 
 .mat-mdc-dialog-actions .primary {
-  background: var(--knite-accent) !important;
+  background: var(--demo-accent) !important;
   color: #111 !important;
 }
 
@@ -235,16 +235,16 @@ body {
 }
 
 .mat-mdc-icon-button {
-  --mdc-icon-button-icon-color: var(--knite-muted);
-  --mat-icon-button-state-layer-color: var(--knite-accent);
+  --mdc-icon-button-icon-color: var(--demo-muted);
+  --mat-icon-button-state-layer-color: var(--demo-accent);
 }
 
 .mat-mdc-icon-button:hover {
-  --mdc-icon-button-icon-color: var(--knite-accent);
+  --mdc-icon-button-icon-color: var(--demo-accent);
 }
 
 .color-input {
-  border: 1px solid var(--knite-border) !important;
+  border: 1px solid var(--demo-border) !important;
 }
 
 .mat-mdc-dialog-container .map-cell {
@@ -252,7 +252,7 @@ body {
 }
 
 .mat-mdc-dialog-container .map-line {
-  background: var(--knite-border);
+  background: var(--demo-border);
 }
 
 .mat-mdc-dialog-container .preview-line {
@@ -261,9 +261,9 @@ body {
 
 .mat-mdc-dialog-container .field-label,
 .mat-mdc-dialog-container .label {
-  color: var(--knite-muted);
+  color: var(--demo-muted);
 }
 
 .mat-mdc-dialog-container .readout span {
-  color: var(--knite-accent);
+  color: var(--demo-accent);
 }

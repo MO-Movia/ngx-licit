@@ -10,4 +10,6 @@ export * from './lib/components';
 export * from './lib/dynamic-ui';
 export * from './lib/models';
 export * from './lib/runtime';
+export * from './lib/toolbar';
+export * from './lib/ui';
 export * from './lib/utils';
