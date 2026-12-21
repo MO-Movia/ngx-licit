@@ -1,0 +1,267 @@
+.color-container {
+  // Full width — a 96% box left-aligns and shortchanges the dialog's intrinsic
+  // sizing math, which clips the More Colors grid's right edge.
+  width: 100%;
+  height: 100%;
+  background: white;
+  padding-left: 5px;
+  padding-right: 5px;
+  padding-top: 5px;
+}
+
+.cp-clr-item {
+  height: 20px;
+  width: 20px;
+}
+
+.cp-recent-color {
+  // Same footprint as the palette cells — the row layout supplies the spacing.
+  width: 20px;
+}
+
+.cp-more-btn button {
+  margin: 10px;
+  width: 80px;
+  height: 32px;
+  font-weight: 600;
+}
+
+.cp-header-text {
+  font-size: 15px;
+  text-align: center;
+  margin-top: 1px;
+  padding-top: 4px;
+}
+
+// Keep the top palette rows and bottom palette columns on the same 20px cell +
+// 4px gap pitch so every column sits directly under its header cell.
+.col {
+  padding-left: 0;
+  padding-right: 0;
+}
+
+.row {
+  display: flex;
+  flex-wrap: nowrap;
+  justify-content: center;
+  gap: 4px;
+  padding: 0;
+  margin: 4px 0 0;
+}
+
+.row1 {
+  width: 22%;
+}
+
+.common {
+  display: flex;
+  flex-direction: column;
+  width: 20px;
+  padding: 0;
+}
+
+.primary {
+  padding-top: 4px;
+  display: flex;
+  justify-content: center;
+}
+
+.break {
+  margin-top: 5px;
+  margin-bottom: 0px;
+}
+
+.no-button {
+  border: none;
+  cursor: pointer;
+  background: none;
+  color: inherit;
+  padding: 0;
+  &:disabled {
+    cursor: default;
+  }
+}
+
+// ---- More Colors (ported from the legacy licit color editor) ----
+
+.cp-more {
+  display: block;
+  width: 100%;
+  font-size: 15px;
+  text-align: center;
+  padding: 6px;
+}
+
+.cp-more-view {
+  padding: 4px;
+  max-width: 340px;
+  margin: 0 auto;
+}
+
+.cp-predefined-root {
+  display: grid;
+  grid-template-rows: repeat(3, auto);
+  grid-auto-flow: column;
+  // `fit-content` + `margin: auto` centers the grid when it fits;
+  // `max-width: 100%` caps the box so `overflow` scrolls (never clips the
+  // left edge like `justify-content: center` would) when it doesn't.
+  width: fit-content;
+  max-width: 100%;
+  margin: 0 auto;
+  overflow: auto;
+  scrollbar-width: none;
+  // Room inside the scrollport so dot shadows aren't clipped by `overflow`.
+  padding: 6px;
+}
+
+.cp-predefined-root::-webkit-scrollbar {
+  display: none;
+}
+
+.cp-color-button {
+  width: 33px;
+  padding: 3px;
+  border-radius: 4px;
+  background-color: inherit;
+  border: 1px solid transparent;
+}
+
+.cp-color-button.cp-color-selected {
+  border-color: #000000;
+}
+
+.cp-preview-color {
+  box-shadow:
+    0px 1px 3px 0px rgba(0, 0, 0, 0.2),
+    0px 1px 1px 0px rgba(0, 0, 0, 0.14),
+    0px 2px 1px -1px rgba(0, 0, 0, 0.12);
+  width: 25px;
+  height: 25px;
+  border-radius: 50%;
+}
+
+.cp-free-root {
+  display: grid;
+  gap: 8px;
+  margin: 8px 0;
+  width: 100%;
+}
+
+.cp-hue {
+  // Side margin keeps the 15px thumb (translate -7.5px) inside the view at
+  // the hue endpoints instead of clipped by the dialog edge.
+  margin: 0 10px;
+  width: calc(100% - 20px);
+  height: 12px;
+  background-image: linear-gradient(
+    to right,
+    #ff0000,
+    #ffff00,
+    #00ff00,
+    #00ffff,
+    #0000ff,
+    #ff00ff,
+    #ff0000
+  );
+  border-radius: 999px;
+  position: relative;
+  cursor: crosshair;
+}
+
+.cp-hue-indicator {
+  width: 15px;
+  height: 15px;
+  border: 2px solid #ffffff;
+  border-radius: 50%;
+  transform: translate(-7.5px, -2px);
+  position: absolute;
+}
+
+.cp-saturation {
+  // Same thumb-radius inset as the hue bar so edge clicks stay visible.
+  margin: 0 10px;
+  width: calc(100% - 20px);
+  height: 150px;
+  background-image:
+    linear-gradient(transparent, black),
+    linear-gradient(to right, white, transparent);
+  border-radius: 4px;
+  position: relative;
+  cursor: crosshair;
+}
+
+.cp-saturation-indicator {
+  width: 15px;
+  height: 15px;
+  border: 2px solid #ffffff;
+  border-radius: 50%;
+  transform: translate(-7.5px, -7.5px);
+  position: absolute;
+}
+
+.cp-input-container {
+  display: flex;
+  flex-direction: row;
+  justify-content: space-between;
+  margin: 2px;
+}
+
+.cp-input-group {
+  display: grid;
+  grid-template-columns: auto auto auto;
+  grid-gap: 8px;
+  align-items: center;
+}
+
+.cp-color-preview {
+  box-shadow:
+    0px 1px 3px 0px rgba(0, 0, 0, 0.2),
+    0px 1px 1px 0px rgba(0, 0, 0, 0.14),
+    0px 2px 1px -1px rgba(0, 0, 0, 0.12);
+  width: 25px;
+  height: 25px;
+  border-radius: 50%;
+}
+
+.cp-input-label {
+  font-size: 12px;
+  display: block;
+}
+
+.cp-hex-input {
+  // Sized for border-box (host resets `*`): ~66px of usable text room.
+  width: 80px;
+  padding: 4px 6px;
+  display: block;
+}
+
+.cp-rgb-input {
+  padding: 4px 6px;
+  width: 44px;
+  display: block;
+}
+
+.cp-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  padding-top: 6px;
+}
+
+.cancel-btn,
+.ok-btn {
+  padding: 10px 15px;
+  border: 1px solid #3498db;
+  border-radius: 5px;
+  cursor: pointer;
+}
+
+.cancel-btn {
+  background-color: #ffffff;
+  color: #3498db;
+}
+
+.ok-btn {
+  background-color: #3498db;
+  color: #ffffff;
+}
