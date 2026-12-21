@@ -16,25 +16,25 @@ import {
   output,
   effect,
   inject,
+  untracked,
   viewChild,
 } from '@angular/core';
 import type { ComponentRef, OutputRefSubscription } from '@angular/core';
 
-// React stuff
-import ReactDOM from 'react-dom/client';
-
 // Licit stuff
-import type {
+import { createLicitEditor } from '@modusoperandi/licit-tiptap/licit';
+import type { PluginEntry ,
   LicitProps,
   LicitHandle,
+  LicitSession,
 } from '@modusoperandi/licit-tiptap/licit';
-import { Licit } from '@modusoperandi/licit-tiptap/licit';
 import type { LicitDocument } from './models/licit-document';
-import { setRuntime } from '@modusoperandi/licit-tiptap/commands';
 import { repairDoc, isDirty } from '@modusoperandi/licit-tiptap/utils';
+import {
+  migrateImportedMarks,
+  type LicitDocumentJSON,
+} from '@modusoperandi/licit-tiptap/import';
 import { JSONContent } from '@tiptap/core';
-import { Plugin } from '@tiptap/pm/state';
-import React from 'react';
 import { EditorRuntime } from './models/editor-runtime';
 import {
   LinkToolCategory,
@@ -48,6 +48,7 @@ import {
   TableEditorResult,
 } from './components/table-editor-dialog';
 import { DynamicDialogService } from './dynamic-ui';
+import { LicitUiHostService } from './ui';
 import { MatDialog, MatDialogRef } from '@angular/material/dialog';
 
 /**
@@ -57,30 +58,55 @@ export const FILL = '100%';
 /**
  * CSS class applied to the editable area of the editor.
  */
-export const EDITOR = '.czi-prosemirror-editor';
+export const EDITOR = '.ltt-prosemirror-editor';
 /**
  * CSS class applied to the wrapper around the editable area
  */
-export const FRAME = '.czi-editor-frame-body';
+export const FRAME = '.ltt-editor-frame-body';
+/**
+ * CSS class applied to the scrollable wrapper around the editable area.
+ */
+export const FRAME_SCROLL = '.ltt-editor-frame-body-scroll';
 
 /**
- * Angular wrapper around Licit react component.
+ * Migrates legacy mark names (`em`/`strong`/`underline`/`strike` and
+ * v1-only marks the schema dropped) to the `combinedStyle` mark before
+ * {@link repairDoc} fixes node-level issues. `repairDoc` deliberately
+ * leaves mark migration to callers — without it the schema rejects the
+ * document (`no mark type em in this schema`) and the editor renders
+ * empty. The input is cloned because `migrateImportedMarks` mutates in
+ * place and `doc` may be store-owned.
+ * @param doc the document json to migrate and repair
+ * @returns a valid version of the Licit document
+ */
+function repairMigratedDoc(doc: LicitDocument): LicitDocument {
+  return repairDoc(
+    migrateImportedMarks(
+      structuredClone(doc) as unknown as LicitDocumentJSON
+    ) as LicitDocument
+  );
+}
+
+/**
+ * Angular wrapper around the headless Licit editor.
  * @since 0.3.0
  */
 @Component({
   selector: 'licit-editor',
-  template: ` <div #reactHost class="licit-editor__react-host"></div> `,
+  template: ` <div #editorHost class="licit-editor__host"></div> `,
   styleUrls: ['./editor.component.scss'],
-  // Changes from here down are handled by React
+  // Changes from here down are handled by the editor's own DOM
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class LicitEditorComponent implements AfterViewInit, OnDestroy {
   /**
-   * host for Licit (React) component
+   * host for the Licit editor session
    */
-  private root?: ReactDOM.Root;
-  private readonly reactHost =
-    viewChild.required<ElementRef<HTMLDivElement>>('reactHost');
+  private session?: LicitSession;
+  private lastRenderedDoc?: LicitDocument;
+  private lastRenderedDocKey?: string;
+  private readonly editorHostEl =
+    viewChild.required<ElementRef<HTMLDivElement>>('editorHost');
 
   /**
    * Contains the current editor instance.
@@ -132,28 +158,28 @@ export class LicitEditorComponent implements AfterViewInit, OnDestroy {
   docType = input<string>();
 
   /**
-   * Sets embedded property of the react component.
+   * Sets embedded property of the editor.
    *
    * @param embedded The new value to set.
    */
   embedded = input<boolean>(true);
 
   /**
-   * Sets height property of the react component.
+   * Sets height property of the editor.
    *
    * @param height The new value to set.
    */
   height = input<string>();
 
   /**
-   * Sets readOnly property of the react component.
+   * Sets readOnly property of the editor.
    *
    * @param readOnly The new value to set.
    */
   readOnly = input<boolean>(true);
 
   /**
-   * Sets width property of the react component.
+   * Sets width property of the editor.
    *
    * @param width The new value to set.
    */
@@ -168,7 +194,7 @@ export class LicitEditorComponent implements AfterViewInit, OnDestroy {
   /**
    * Sets plugins to use for current instance
    */
-  plugins = input<Plugin[]>([]);
+  plugins = input<PluginEntry[]>([]);
 
   /**
    * Sets the referenced json.
@@ -191,11 +217,11 @@ export class LicitEditorComponent implements AfterViewInit, OnDestroy {
   saved = input<boolean | undefined | null>(undefined);
 
   /**
-   * React component properties.
+   * Editor properties.
    */
   private readonly props = computed<LicitProps>(() => ({
     // Document used to initialize editor
-    data: this.repair() ? repairDoc(this.doc()) : this.doc(),
+    data: this.repair() ? repairMigratedDoc(this.doc()) : this.doc(),
     // When true, enables some debugging features in editor.
     debug: this.debug(),
     // Disables the control.
@@ -214,7 +240,7 @@ export class LicitEditorComponent implements AfterViewInit, OnDestroy {
     },
     // When true editor will not show toolbar.
     readOnly: this.readOnly(),
-    // Called by licit when react component is ready.
+    // Called by licit when the editor is ready.
     onReady: (licit: LicitHandle) => {
       this.licit = licit;
       this.editorReady.emit(this.licit);
@@ -244,6 +270,7 @@ export class LicitEditorComponent implements AfterViewInit, OnDestroy {
   private readonly ngZone = inject(NgZone);
   private readonly dialogService = inject(DynamicDialogService);
   private readonly materialDialog = inject(MatDialog);
+  private readonly uiHost = inject(LicitUiHostService);
   readonly runtime = input<EditorRuntime>();
   private readonly el = inject(ElementRef);
 
@@ -256,6 +283,10 @@ export class LicitEditorComponent implements AfterViewInit, OnDestroy {
   constructor() {
     effect(() => {
       const runtime = this.runtime();
+      // Register the Angular host-UI implementation so headless licit-tiptap
+      // can reach it via getEditorRuntime(state)?.ui.
+      runtime?.setUiHost?.(this.uiHost);
+      this.uiHost.setRuntime(runtime);
       runtime?.setlinkCallback?.(
         (link, popupString, applyLink, closeLinkTool, linkItems) => {
           this.ngZone.run(() => {
@@ -280,7 +311,6 @@ export class LicitEditorComponent implements AfterViewInit, OnDestroy {
           });
         }
       );
-      setRuntime(runtime!);
     });
     effect(() => {
       const reference = this.reference();
@@ -289,7 +319,30 @@ export class LicitEditorComponent implements AfterViewInit, OnDestroy {
       }
     });
     effect(() => {
-      this.renderLicit(true);
+      // Structural inputs — a change requires a fresh editor session.
+      // Read them explicitly so the effect does not track the non-
+      // structural props (readOnly/runtime), which apply in place.
+      this.doc();
+      this.repair();
+      this.debug();
+      this.docID();
+      this.embedded();
+      this.plugins();
+      this.height();
+      this.width();
+      this.theme();
+      untracked(() => this.renderLicit());
+    });
+    effect(() => {
+      // Non-structural props — `session.update` applies them without
+      // destroying the editor, so toggling edit mode keeps the document,
+      // history, and selection intact (and no stale editor handle leaks
+      // into the toolbar between destroy and re-ready).
+      const next: Partial<LicitProps> = {
+        readOnly: this.readOnly(),
+        runtime: this.runtime(),
+      };
+      untracked(() => this.session?.update(next));
     });
   }
 
@@ -297,25 +350,53 @@ export class LicitEditorComponent implements AfterViewInit, OnDestroy {
     this.renderLicit(true);
   }
 
-  private renderLicit(recreateRoot = false): void {
-    const props = this.props();
+  private renderLicit(_recreate = true): void {
+    const host = this.editorHostEl()?.nativeElement;
 
-    if (!this.reactHost()?.nativeElement) {
+    if (!host) {
       return;
     }
 
-    if (recreateRoot) {
-      this.root?.unmount();
-      this.root = ReactDOM.createRoot(this.reactHost().nativeElement);
+    const currentDoc = this.doc();
+    const currentDocKey = this.getDocumentKey(currentDoc);
+    const sameDocument = currentDocKey
+      ? this.lastRenderedDocKey === currentDocKey
+      : this.lastRenderedDoc === currentDoc;
+    const scrollPosition =
+      this.session && sameDocument ? this.getScrollPosition(host) : undefined;
+    this.session?.destroy();
+    this.session = createLicitEditor(host, this.props());
+    this.lastRenderedDoc = currentDoc;
+    this.lastRenderedDocKey = currentDocKey;
+    if (scrollPosition) {
+      this.restoreScrollPosition(host, scrollPosition);
     }
+  }
 
-    this.root?.render(
-      React.createElement(
-        React.StrictMode,
-        null,
-        React.createElement(Licit, props)
-      )
-    );
+  private getDocumentKey(doc: LicitDocument): string | undefined {
+    return doc?.content?.[0]?.attrs?.objectId;
+  }
+
+  private getScrollPosition(
+    host: HTMLElement
+  ): { left: number; top: number } | undefined {
+    const scroller = host.querySelector<HTMLElement>(FRAME_SCROLL);
+    if (!scroller || (!scroller.scrollLeft && !scroller.scrollTop)) {
+      return undefined;
+    }
+    return { left: scroller.scrollLeft, top: scroller.scrollTop };
+  }
+
+  private restoreScrollPosition(
+    host: HTMLElement,
+    position: { left: number; top: number }
+  ): void {
+    const scroller = host.querySelector<HTMLElement>(FRAME_SCROLL);
+    if (!scroller) {
+      return;
+    }
+    scroller.scrollLeft = position.left;
+    scroller.scrollTop = position.top;
   }
 
   protected closeLinkTool(): void {
@@ -410,8 +491,9 @@ export class LicitEditorComponent implements AfterViewInit, OnDestroy {
   ngOnDestroy() {
     this.dialogService.close();
     this.tableEditorDialogRef?.close();
-    // Clean up the react stuff
-    this.root?.unmount();
+    this.uiHost.destroyAllSurfaces();
+    // Clean up the editor session
+    this.session?.destroy();
   }
 
   /**

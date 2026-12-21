@@ -69,7 +69,7 @@ export class DynamicDialogService {
     this.renderer.setStyle(backdrop, 'left', '0');
     this.renderer.setStyle(backdrop, 'width', '100%');
     this.renderer.setStyle(backdrop, 'height', '100%');
-    this.renderer.setStyle(backdrop, 'backgroundColor', 'rgba(0, 0, 0, 0.5)');
+    this.renderer.setStyle(backdrop, 'backgroundColor', 'color-mix(in srgb, var(--mat-sys-scrim) 50%, transparent)');
     this.renderer.setStyle(backdrop, 'zIndex', String(zIndex));
     document.body.appendChild(backdrop);
 

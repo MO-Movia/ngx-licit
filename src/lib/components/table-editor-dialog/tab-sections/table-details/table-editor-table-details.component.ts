@@ -89,11 +89,11 @@ export class TableEditorTableDetailsComponent {
       width: `${Math.max(width || 0, 8) * scale}px`,
       height: `${Math.max(height || 0, 8) * scale}px`,
       'border-right': hasOverflow(width, page.width)
-        ? '3px solid #ff4a4a'
-        : '1px solid rgba(74, 144, 226, 0.4)',
+        ? '3px solid var(--mat-sys-error)'
+        : '1px solid color-mix(in srgb, var(--mat-sys-primary) 40%, transparent)',
       'border-bottom': hasOverflow(height, page.height)
-        ? '3px solid #ff4a4a'
-        : '1px solid rgba(74, 144, 226, 0.4)',
+        ? '3px solid var(--mat-sys-error)'
+        : '1px solid color-mix(in srgb, var(--mat-sys-primary) 40%, transparent)',
     };
   });
 

@@ -286,6 +286,33 @@ describe('MoLinkToolComponent', () => {
       expect(component['expandedItemIds']().has('#parent')).toBe(false);
     });
 
+    it('should toggle rather than select a group-only item', () => {
+      const linkItems: Record<LinkToolCategory, LinkToolItem[]> = {
+        ...EMPTY_LINK_ITEMS,
+        toc: [
+          {
+            id: '#preface',
+            label: 'PREFACE',
+            groupOnly: true,
+            children: [{ id: '#child', label: 'Child' }],
+          },
+        ],
+      };
+
+      fixture.componentRef.setInput('linkItems', linkItems);
+      fixture.detectChanges();
+
+      const event = {
+        target: document.createElement('span'),
+        stopPropagation: vi.fn(),
+      } as unknown as Event;
+      component['onRowClick'](linkItems.toc[0], event);
+      fixture.detectChanges();
+
+      expect(component['selectedItem']()).toBeUndefined();
+      expect(component['expandedItemIds']().has('#preface')).toBe(false);
+    });
+
     it('should expand a collapsed parent item when toggled', () => {
       const linkItems: Record<LinkToolCategory, LinkToolItem[]> = {
         ...EMPTY_LINK_ITEMS,

@@ -13,6 +13,13 @@ export default defineConfig({
     globals: true,
     environment: 'jsdom',
     setupFiles: ['./src/setup.ts'],
+    server: {
+      deps: {
+        // Published dist of licit-import-utils uses extensionless ESM
+        // specifiers, which Node's externalized resolver cannot load.
+        inline: ['@modusoperandi/licit-import-utils'],
+      },
+    },
     coverage: {
       provider: 'v8',
       reporter: ['text', 'html', 'lcov'],

@@ -159,6 +159,7 @@
           type="button"
           class="link-tool__tree-row"
           role="treeitem"
+          [attr.title]="item.label"
           [attr.aria-selected]="selectedItem()?.id === item.id"
           [attr.aria-expanded]="item.children?.length ? isExpanded(item) : null"
           (click)="onRowClick(item, $event)"

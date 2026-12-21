@@ -279,4 +279,101 @@ describe('LocalRuntime', () => {
       expect(result).toBe(null);
     });
   });
+
+  describe('setDocument / getCompleteDoc', () => {
+    it('should return the default empty doc before any document is set', () => {
+      expect(runtime.getCompleteDoc()).toEqual({ type: 'doc' });
+    });
+
+    it('should store and return the assigned document', () => {
+      const doc = {
+        type: 'doc',
+        content: [{ type: 'paragraph', content: [{ type: 'text', text: 'hi' }] }],
+      };
+      runtime.setDocument(doc);
+      expect(runtime.getCompleteDoc()).toBe(doc);
+    });
+  });
+
+  describe('getInnerLinkSections', () => {
+    it('should return paragraphs whose styleName matches', async () => {
+      runtime.setDocument({
+        type: 'doc',
+        content: [
+          {
+            type: 'paragraph',
+            attrs: { styleName: 'toc1' },
+            content: [{ type: 'text', text: 'a' }],
+          },
+          { type: 'paragraph', attrs: { styleName: 'body' } },
+          {
+            type: 'section',
+            content: [
+              { type: 'paragraph', attrs: { styleName: 'toc2' } },
+            ],
+          },
+        ],
+      });
+
+      const result = await runtime.getInnerLinkSections(['toc1', 'toc2']);
+      expect(result).toHaveLength(2);
+      expect(result[0].attrs?.styleName).toBe('toc1');
+      expect(result[1].attrs?.styleName).toBe('toc2');
+    });
+
+    it('should return an empty list when nothing matches', async () => {
+      runtime.setDocument({
+        type: 'doc',
+        content: [{ type: 'paragraph', attrs: { styleName: 'body' } }],
+      });
+      await expect(runtime.getInnerLinkSections(['toc1'])).resolves.toEqual([]);
+    });
+
+    it('should handle a document without content', async () => {
+      runtime.setDocument({ type: 'doc' });
+      await expect(runtime.getInnerLinkSections(['toc1'])).resolves.toEqual([]);
+    });
+  });
+
+  describe('goToInnerLinkSection', () => {
+    it('should scroll the target element into view', () => {
+      const el = document.createElement('div');
+      el.id = 'section-1';
+      el.scrollIntoView = vi.fn();
+      document.body.appendChild(el);
+
+      runtime.goToInnerLinkSection('#section-1');
+      expect(el.scrollIntoView).toHaveBeenCalledWith({
+        behavior: 'smooth',
+        block: 'start',
+      });
+
+      runtime.goToInnerLinkSection('section-1');
+      expect(el.scrollIntoView).toHaveBeenCalledTimes(2);
+      el.remove();
+    });
+
+    it('should do nothing when the element does not exist', () => {
+      expect(() => runtime.goToInnerLinkSection('#missing')).not.toThrow();
+    });
+  });
+
+  describe('uploadImage error handling', () => {
+    it('should reject when the FileReader fails', async () => {
+      class FailingReader {
+        addEventListener(event: string, handler: () => void): void {
+          if (event === 'error') {
+            queueMicrotask(handler);
+          }
+        }
+        readAsDataURL(): void {}
+      }
+      vi.stubGlobal('FileReader', FailingReader);
+
+      await expect(runtime.uploadImage(new Blob(['x']))).rejects.toThrow(
+        'Failed to load image'
+      );
+      vi.unstubAllGlobals();
+    });
+  });
 });

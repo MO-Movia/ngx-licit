@@ -8,6 +8,7 @@ import {
   Component,
   computed,
   effect,
+  inject,
   model,
   signal,
 } from '@angular/core';
@@ -17,6 +18,7 @@ import { LicitHighlightTextPlugin } from '@modusoperandi/licit-tiptap/plugins/hi
 import {
   LicitDocument,
   LicitEditorComponent,
+  LicitToolbarComponent,
   LocalRuntime,
   RuntimeService,
 } from '../../../../src/public-api';
@@ -32,10 +34,12 @@ import { TableExtensionPlugin } from '@modusoperandi/licit-tiptap/plugins/table-
 import { VignettePlugins } from '@modusoperandi/licit-tiptap/plugins/vignette';
 import { RichCopyEmbedImagePlugin } from '@modusoperandi/licit-tiptap/plugins/copy-images';
 import { PasteJSONPlugin } from '@modusoperandi/licit-tiptap/plugins/paste-json';
-import { CustomstylePlugin } from '@modusoperandi/licit-tiptap/plugins/custom-styles';
+import {
+  createBoldRunInPlugin,
+  CustomstylePlugin,
+} from '@modusoperandi/licit-tiptap/plugins/custom-styles';
 import { CitationPlugin } from '@modusoperandi/licit-tiptap/plugins/citation';
-import { ObjectIdPlugin } from '@modusoperandi/licit-tiptap/plugins/object-id';
-import { ExportPDFPlugin } from '@modusoperandi/licit-tiptap/plugins/export-pdf';
+import { ObjectIdExtension } from '@modusoperandi/licit-tiptap/plugins/object-id';
 import { ChangeCasePlugin } from '@modusoperandi/licit-tiptap/plugins/change-case';
 import { FloatingMenuPlugin } from '@modusoperandi/licit-tiptap/plugins/floating-menu';
 import {
@@ -45,11 +49,13 @@ import {
 } from '@modusoperandi/licit-tiptap/plugins/capco';
 import { DocumentImporterService } from './document-importer.service';
 import type { Plugin } from 'prosemirror-state';
+import type { Style } from '@modusoperandi/licit-tiptap/plugins/custom-styles';
+import type { LicitHandle } from '@modusoperandi/licit-tiptap/licit';
 
 @Component({
   selector: 'licit-root',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [LicitEditorComponent, FormsModule],
+  imports: [LicitEditorComponent, LicitToolbarComponent, FormsModule],
   templateUrl: './app.component.html',
   styleUrl: './app.component.scss',
 })
@@ -74,12 +80,16 @@ export class AppComponent {
   protected docJsonData = computed(() => {
     return encodeURIComponent(JSON.stringify(this.doc(), null, 4));
   });
-  constructor(
-    private readonly localRuntime: LocalRuntime,
-    private readonly importer: DocumentImporterService
-  ) {
+  private readonly localRuntime = inject(LocalRuntime);
+  private readonly importer = inject(DocumentImporterService);
+  protected readonly customStyles = signal<Style[] | undefined>(undefined);
+
+  constructor() {
     effect(() => {
       this.localRuntime.setDocument(this.doc());
+    });
+    void this.localRuntime.getStyles().then((styles) => {
+      this.customStyles.set(styles);
     });
   }
   protected runtime = new RuntimeService(this.localRuntime);
@@ -146,9 +156,9 @@ export class AppComponent {
     return [
       new LicitHighlightTextPlugin(),
       new EnhancedTableFigure(),
-      new MultimediaPlugin(),
-      new InfoIconPlugin(),
-      new GlossaryPlugin(),
+      MultimediaPlugin(),
+      InfoIconPlugin(),
+      GlossaryPlugin(),
       new TableExtensionPlugin(),
       ...VignettePlugins,
       ...(showCapco
@@ -164,19 +174,23 @@ export class AppComponent {
         : []),
       ...(edit
         ? [
-            new CustomstylePlugin(this.runtime, hideNumbering),
+            new CustomstylePlugin({
+              styles: this.customStyles() ?? [],
+              canEditStyles: this.localRuntime.canEditStyles(),
+              hideNumbering,
+              onStylesChange: (styles) => {
+                void this.localRuntime.saveStyles(styles);
+              },
+            }),
+            createBoldRunInPlugin(),
             new RichCopyEmbedImagePlugin(),
             new PasteJSONPlugin(),
           ]
         : []),
-      new ExportPDFPlugin(true),
       new CitationPlugin(),
-      new ObjectIdPlugin(),
+      ObjectIdExtension,
       new ChangeCasePlugin(),
-      new FloatingMenuPlugin(
-        this.dummyFloatRuntime,
-        {} // UrlConfig (optional)
-      ),
+      new FloatingMenuPlugin({ isReadonly: this.dummyFloatRuntime.isReadonly }),
     ] as Plugin[];
   });
 
@@ -228,7 +242,19 @@ export class AppComponent {
     }
   }
 
+  /** Editor handle captured on `editorReady` — drives the toolbar. */
+  protected readonly licitHandle = signal<LicitHandle | undefined>(undefined);
+
   protected onEditorChange(data: LicitDocument): void {
     this.localRuntime.setDocument(data);
+  }
+
+  protected onEditorReady(handle: LicitHandle): void {
+    this.licitHandle.set(handle);
+    // Expose editorView on window for E2E test access.
+    if (typeof window !== 'undefined') {
+      (window as unknown as { __legacyEditorView: unknown }).__legacyEditorView =
+        handle.editorView;
+    }
   }
 }

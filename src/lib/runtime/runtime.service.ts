@@ -20,12 +20,20 @@ import type {
   TableEditorDialogData,
   TableEditorResult,
 } from '../components/table-editor-dialog';
+import type { EditorUiHost } from '../ui/ui-host.types';
 
 /**
  * Provides support methods to Licit editor
  */
 export class RuntimeService implements EditorRuntime {
   canEditStyle?: boolean;
+
+  /**
+   * Host-supplied UI surfaces consumed by headless licit-tiptap via
+   * `getEditorRuntime(state)?.ui`. Set through {@link setUiHost} —
+   * `LicitEditorComponent` registers its {@link LicitUiHostService} here.
+   */
+  public ui?: EditorUiHost;
 
   private linkcallback?: (
     link: string,
@@ -71,6 +79,15 @@ export class RuntimeService implements EditorRuntime {
     this.fetchInnerLinkSelectionIds =
       this.fetchInnerLinkSelectionIds.bind(this);
     this.fetchCompleteDoc = this.fetchCompleteDoc.bind(this);
+  }
+
+  /**
+   * Register the host-UI implementation consumed by the headless editor.
+   * @param uiHost The {@link EditorUiHost} implementation (typically
+   * `LicitUiHostService`).
+   */
+  setUiHost(uiHost: EditorUiHost): void {
+    this.ui = uiHost;
   }
 
   setlinkCallback(
@@ -202,7 +219,7 @@ export class RuntimeService implements EditorRuntime {
    *
    * @param blob: blob to upload.
    */
-  async uploadVideo(blob: File): Promise<{ src: string }> {
+  async uploadVideo(blob: Blob): Promise<{ src: string }> {
     return this.api.uploadVideo(blob);
   }
   /**

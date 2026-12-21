@@ -145,10 +145,10 @@ export class TableEditorTypographyComponent {
       normalizedTextColor === '#000000' &&
       (!fill || fill === 'transparent' || fill === 'rgba(0, 0, 0, 0)')
     ) {
-      return 'var(--mat-sys-primary, #f5a623)';
+      return 'var(--mat-sys-primary)';
     }
 
-    return this.cssColorValue(textColor, '#000000');
+    return this.cssColorValue(textColor, 'var(--mat-sys-on-surface)');
   }
 
   public setColor(

@@ -4,10 +4,16 @@
  */
 
 import { debounceTime, firstValueFrom, map, Subject, timeout } from 'rxjs';
-import ReactDOM from 'react-dom/client';
-import { Licit, LicitProps } from '@modusoperandi/licit-tiptap/licit';
-import type { Plugin } from '@tiptap/pm/state';
-import React from 'react';
+import { createLicitEditor } from '@modusoperandi/licit-tiptap/licit';
+import type {
+  LicitProps,
+  LicitSession,
+  PluginEntry,
+} from '@modusoperandi/licit-tiptap/licit';
+import {
+  migrateImportedMarks,
+  type LicitDocumentJSON,
+} from '@modusoperandi/licit-tiptap/import';
 import { LicitDocument } from '../models/licit-document';
 import { repairDoc } from '@modusoperandi/licit-tiptap/utils';
 
@@ -20,16 +26,19 @@ import { repairDoc } from '@modusoperandi/licit-tiptap/utils';
  */
 export async function normalizeDoc(
   doc: LicitDocument,
-  plugins: Plugin[] = [],
+  plugins: PluginEntry[] = [],
   debounce = 1000
 ): Promise<LicitDocument> {
   const div = document.createElement('div');
   div.hidden = true;
   document.body.appendChild(div);
   const subject = new Subject<LicitDocument>();
-  const catchErr = (err: unknown) => subject.error(err);
   const props: LicitProps = {
-    data: repairDoc(doc),
+    data: repairDoc(
+      migrateImportedMarks(
+        structuredClone(doc) as unknown as LicitDocumentJSON
+      ) as LicitDocument
+    ),
     plugins,
     readOnly: false,
     disabled: false,
@@ -40,18 +49,10 @@ export async function normalizeDoc(
     onReady: (licit) =>
       subject.next(licit.editorView?.state.doc as unknown as LicitDocument),
   };
-  const root = ReactDOM.createRoot(div, {
-    onRecoverableError: catchErr,
-  });
+  let session: LicitSession | undefined;
   try {
-    root.render(
-      React.createElement(
-        React.StrictMode,
-        null,
-        React.createElement(Licit, props)
-      )
-    );
-    // May trigger cascade of updates, wait for document to be "stable". Timeout as failsafe for when react doesn't respond.
+    session = createLicitEditor(div, props);
+    // May trigger cascade of updates, wait for document to be "stable". Timeout as failsafe for when the editor doesn't respond.
     return await firstValueFrom(
       subject.pipe(
         timeout(debounce * 2),
@@ -61,7 +62,7 @@ export async function normalizeDoc(
       )
     );
   } finally {
-    root.unmount();
+    session?.destroy();
     div.remove();
   }
 }

@@ -7,14 +7,12 @@
 // intellisense.  I've copied and modified these definitions from
 // @modusoperandi/licit/dist/types/Types.js.flow version 0.0.20
 //
-// At this time the EditorRuntime does not include style methods.
-// so those are exported as a second interface though they must
-// be part of the same runtime implementation passed to editor component
+// Custom styles are not part of the editor runtime: licit-tiptap owns them
+// in custom-style plugin state. The `Style` type remains here only for the
+// host persistence API below (`SimpleRuntime`), which loads/saves the values
+// outside the editor.
 
-import type {
-  StyleRuntime,
-  Style,
-} from '@modusoperandi/licit-tiptap/plugins/custom-styles';
+import type { Style } from '@modusoperandi/licit-tiptap/plugins/custom-styles';
 // import type { GlossaryService } from '@modusoperandi/licit-tiptap/plugins/glossary'
 import type { EditorRuntime as RCService } from '@modusoperandi/licit-tiptap/plugins/copy-images';
 import type { EditorRuntime as MMService } from '@modusoperandi/licit-tiptap/plugins/multimedia';
@@ -28,12 +26,27 @@ import type {
   TableEditorResult,
 } from '../components/table-editor-dialog';
 import type { LicitNode } from './licit-document';
+import type { EditorUiHost } from '../ui/ui-host.types';
 
 export interface EditorRuntime
-  extends StyleRuntime,
-    // GlossaryService,
+  extends // GlossaryService,
     RCService,
     MMService {
+  /**
+   * Video upload (lives on `EditorVideoRuntime` in licit-tiptap's
+   * multimedia plugin — mirrored here so hosts can use it).
+   */
+  uploadVideo?: (obj: Blob) => Promise<{ src: string }>;
+  /**
+   * Host-supplied UI surfaces read by headless licit-tiptap via
+   * `getEditorRuntime(state)?.ui`. Registered by `LicitEditorComponent`
+   * through {@link setUiHost}.
+   */
+  ui?: EditorUiHost;
+  /**
+   * Register the {@link EditorUiHost} implementation on this runtime.
+   */
+  setUiHost?: (uiHost: EditorUiHost) => void;
   setlinkCallback?: (
     linkcallback: (
       link: string,

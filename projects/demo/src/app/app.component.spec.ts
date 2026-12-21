@@ -1,3 +1,8 @@
+/**
+ * @license MIT
+ * @copyright Copyright 2026 Modus Operandi Inc. All Rights Reserved.
+ */
+
 import { TestBed } from '@angular/core/testing';
 import { AppComponent } from './app.component';
 
@@ -20,10 +25,10 @@ describe('AppComponent', () => {
     expect(app.title).toEqual('demo');
   });
 
-  it('should render title', () => {
+  it('should render the licit editor', () => {
     const fixture = TestBed.createComponent(AppComponent);
     fixture.detectChanges();
     const compiled = fixture.nativeElement as HTMLElement;
-    expect(compiled.querySelector('h1')?.textContent).toContain('Hello, demo');
+    expect(compiled.querySelector('licit-editor')).not.toBeNull();
   });
 });

@@ -6,7 +6,6 @@
 import { TestBed } from '@angular/core/testing';
 import { provideHttpClientTesting } from '@angular/common/http/testing';
 import { RuntimeService } from './runtime.service';
-import { LoggerTestingModule } from 'ngx-logger/testing';
 import {
   provideHttpClient,
 } from '@angular/common/http';
@@ -22,7 +21,6 @@ describe('RuntimeService', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [LoggerTestingModule],
       providers: [
         LocalRuntime,
         provideHttpClient(),

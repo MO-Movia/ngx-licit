@@ -68,8 +68,8 @@
 }
 
 .table-box {
-  background: rgba(74, 144, 226, 0.2);
-  border: 1px solid rgba(74, 144, 226, 0.4);
+  background: color-mix(in srgb, var(--mat-sys-primary) 20%, transparent);
+  border: 1px solid color-mix(in srgb, var(--mat-sys-primary) 40%, transparent);
   box-sizing: border-box;
   left: 0;
   position: absolute;
@@ -86,7 +86,7 @@
 
 .page-width.metric-overflow,
 .page-height.metric-overflow {
-  color: #ff4a4a;
+  color: var(--mat-sys-error);
 }
 
 .page-width {
