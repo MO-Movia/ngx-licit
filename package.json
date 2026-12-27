@@ -58,7 +58,7 @@
     "@tiptap/extension-table-header": "^3.0.0",
     "@tiptap/extension-table-row": "^3.0.0",
     "@tiptap/starter-kit": "^3.0.0",
-    "@vitest/coverage-v8": "^4.1.8",
+    "@vitest/coverage-v8": "^5.1.2",
     "angular-eslint": "^21.4.0",
     "classnames": "2.2.6",
     "color": "^3.1.2",
